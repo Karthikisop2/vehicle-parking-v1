@@ -1,0 +1,260 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row">
+    <div class="col-12 text-center mb-4">
+        <div class="card">
+            <div class="card-body">
+                <h2 class="card-title text-center">Admin Dashboard</h2>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-lg-8">
+        <div class="card mb-4">
+            <div class="card-body">
+                <h3 class="card-title">Parking Lots</h3>
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Price</th>
+                            <th>Address</th>
+                            <th>Pin Code</th>
+                            <th>Max Spots</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for lot in lots %}
+                        <tr>
+                            <td>{{ lot.id }}</td>
+                            <td>{{ lot.prime_location_name }}</td>
+                            <td>₹{{ lot.price | round(2) }}</td>
+                            <td>{{ lot.address }}</td>
+                            <td>{{ lot.pin_code }}</td>
+                            <td>{{ lot.maximum_number_of_spots }}</td>
+                            <td>
+                                <button class="btn btn-sm btn-warning" data-bs-toggle="modal" data-bs-target="#editModal{{ lot.id }}">Edit</button>
+                                <a href="{{ url_for('delete_lot', lot_id=lot.id) }}" class="btn btn-sm btn-danger" onclick="return confirm('Are you sure?')">Delete</a>
+                            </td>
+                        </tr>
+                        <div class="modal fade" id="editModal{{ lot.id }}" tabindex="-1">
+                            <div class="modal-dialog">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title">Edit Lot</h5>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <form method="POST" action="{{ url_for('edit_lot', lot_id=lot.id) }}">
+                                            <div class="mb-3">
+                                                <label for="name{{ lot.id }}" class="form-label">Location Name</label>
+                                                <input type="text" class="form-control" id="name{{ lot.id }}" name="name" value="{{ lot.prime_location_name }}" required>
+                                            </div>
+                                            <div class="mb-3">
+                                                <label for="price{{ lot.id }}" class="form-label">Price per Hour</label>
+                                                <input type="number" step="0.01" class="form-control" id="price{{ lot.id }}" name="price" value="{{ lot.price }}" required min="0">
+                                            </div>
+                                            <div class="mb-3">
+                                                <label for="address{{ lot.id }}" class="form-label">Address</label>
+                                                <input type="text" class="form-control" id="address{{ lot.id }}" name="address" value="{{ lot.address }}" required>
+                                            </div>
+                                            <div class="mb-3">
+                                                <label for="pin_code{{ lot.id }}" class="form-label">Pin Code</label>
+                                                <input type="text" class="form-control" id="pin_code{{ lot.id }}" name="pin_code" value="{{ lot.pin_code }}" required pattern="\d{6}" title="Pin code must be 6 digits">
+                                            </div>
+                                            <div class="mb-3">
+                                                <label for="max_spots{{ lot.id }}" class="form-label">Max Spots</label>
+                                                <input type="number" class="form-control" id="max_spots{{ lot.id }}" name="max_spots" value="{{ lot.maximum_number_of_spots }}" required min="1">
+                                            </div>
+                                            <button type="submit" class="btn btn-primary">Save Changes</button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card h-100">
+            <div class="card-body">
+                <h3 class="card-title">Parking Spots</h3>
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Lot ID</th>
+                            <th>Status</th>
+                            <th>User ID</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for spot in spots %}
+                        <tr>
+                            <td>{{ spot.id }}</td>
+                            <td>{{ spot.lot_id }}</td>
+                            <td>{{ 'Occupied' if spot.status == 'O' else 'Available' }}</td>
+                            <td>{{ spot.user_id if spot.user_id else '-' }}</td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="4" class="text-center">No spots found</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card mb-4">
+            <div class="card-body">
+                <h3 class="card-title">Create Parking Lot</h3>
+                <form method="POST" action="{{ url_for('create_lot') }}">
+                    <div class="mb-3">
+                        <label for="name" class="form-label">Location Name</label>
+                        <input type="text" class="form-control" id="name" name="name" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="price" class="form-label">Price per Hour</label>
+                        <input type="number" step="0.01" class="form-control" id="price" name="price" required min="0">
+                    </div>
+                    <div class="mb-3">
+                        <label for="address" class="form-label">Address</label>
+                        <input type="text" class="form-control" id="address" name="address" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="pin_code" class="form-label">Pin Code</label>
+                        <input type="text" class="form-control" id="pin_code" name="pin_code" required pattern="\d{6}" title="Pin code must be 6 digits">
+                    </div>
+                    <div class="mb-3">
+                        <label for="max_spots" class="form-label">Max Spots</label>
+                        <input type="number" class="form-control" id="max_spots" name="max_spots" required min="1">
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Create Lot</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="card mb-4">
+            <div class="card-body">
+                <h3 class="card-title">Search Parking Spots</h3>
+                <form method="GET" action="{{ url_for('admin_dashboard') }}">
+                    <div class="mb-3">
+                        <label for="status" class="form-label">Status</label>
+                        <select class="form-control" id="status" name="status">
+                            <option value="">All</option>
+                            <option value="A" {% if request.args.get('status') == 'A' %}selected{% endif %}>Available</option>
+                            <option value="O" {% if request.args.get('status') == 'O' %}selected{% endif %}>Occupied</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="lot_id" class="form-label">Lot ID</label>
+                        <input type="number" class="form-control" id="lot_id" name="lot_id" value="{{ request.args.get('lot_id', '') }}" min="1">
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Search</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="card mb-4">
+            <div class="card-body">
+                <h3 class="card-title">Registered Users</h3>
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Username</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for user in users %}
+                        <tr>
+                            <td>{{ user.id }}</td>
+                            <td>{{ user.username }}</td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="2" class="text-center">No users found</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-body">
+                <h3 class="card-title">Summary Chart</h3>
+                <div class="chart-container">
+                    <canvas id="lotChart"></canvas>
+                    <div id="lotChartMessage" class="text-center mt-3" style="display: none;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        try {
+            const chartDataRaw = '{{ chart_data | safe }}';
+            let chartData = JSON.parse(chartDataRaw);
+            if (chartData.labels && chartData.labels.length > 0) {
+                const ctx = document.getElementById('lotChart').getContext('2d');
+                new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: chartData.labels,
+                        datasets: [{
+                            label: 'Total Spots',
+                            data: chartData.total_spots,
+                            backgroundColor: '#36A2EB',
+                            borderColor: '#2b8ac6',
+                            borderWidth: 1
+                        }, {
+                            label: 'Occupied Spots',
+                            data: chartData.occupied_spots,
+                            backgroundColor: '#FF6384',
+                            borderColor: '#d94c6a',
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: true,
+                        aspectRatio: 2,
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                title: { display: true, text: 'Number of Spots' }
+                            },
+                            x: {
+                                title: { display: true, text: 'Parking Lots' }
+                            }
+                        },
+                        plugins: {
+                            legend: { position: 'top' }
+                        }
+                    }
+                });
+            } else {
+                document.getElementById('lotChart').style.display = 'none';
+                document.getElementById('lotChartMessage').style.display = 'block';
+                document.getElementById('lotChartMessage').textContent = 'No parking lots available.';
+            }
+        } catch (e) {
+            document.getElementById('lotChart').style.display = 'none';
+            document.getElementById('lotChartMessage').style.display = 'block';
+            document.getElementById('lotChartMessage').textContent = 'Error rendering chart.';
+        }
+    });
+</script>
+{% endblock %}
